@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RideMax Pro - Enhanced Ride Hailing</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#121212; color:white; }
+    header { background:#0077b6; padding:15px; text-align:center; }
+    header h1 { margin:0; }
+    nav { display:flex; justify-content:center; margin-top:10px; }
+    nav button { margin:5px; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; }
+    nav button.active { background:#ffb703; color:black; }
+    section { display:none; padding:20px; }
+    .card { background:#1e1e1e; padding:20px; margin:10px 0; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.4); }
+    input, select { padding:8px; margin:5px; border-radius:5px; border:none; }
+    button.action { padding:10px 15px; margin:5px; border:none; border-radius:5px; cursor:pointer; }
+    .success { background:green; color:white; }
+    .danger { background:red; color:white; }
+    .info { background:blue; color:white; }
+    .back { background:gray; color:white; }
+    .log { background:#333; padding:10px; margin:5px 0; border-radius:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RideMax Pro - Enhanced Ride-Hailing</h1>
+    <p>Behavioral Design Patterns Implementation</p>
+    <nav>
+      <button onclick="showSection('search')" id="btnSearch" class="active">🚖 Ride Search</button>
+      <button onclick="showSection('observer')" id="btnObserver">👥 Observer</button>
+      <button onclick="showSection('strategy')" id="btnStrategy">💰 Strategy</button>
+      <button onclick="showSection('command')" id="btnCommand">⚡ Command</button>
+    </nav>
+  </header>
+
+  <!-- Ride Search Section -->
+  <section id="search" style="display:block;">
+    <div class="card">
+      <h2>🔍 Search Rides - From Source to Destination</h2>
+      <input type="text" id="from" placeholder="Enter Source Location"><br>
+      <input type="text" id="to" placeholder="Enter Destination"><br>
+      <label>Ride Distance: <span id="distLabel">10</span> km</label><br>
+      <input type="range" id="distance" min="1" max="50" value="10" oninput="updateDistanceLabel()"><br>
+      
+      <label>Fare Type:</label>
+      <input type="radio" name="fare" value="normal" checked> Normal
+      <input type="radio" name="fare" value="surge"> Surge
+      <input type="radio" name="fare" value="discount"> Discount <br>
+      
+      <label>Payment Option:</label>
+      <select id="payment">
+        <option>UPI</option>
+        <option>Credit Card</option>
+        <option>Wallet</option>
+      </select><br><br>
+      
+      <button class="action success" onclick="showSection('strategy')">Search Rides</button>
+    </div>
+  </section>
+
+  <!-- Observer Section -->
+  <section id="observer">
+    <div class="card">
+      <h2>👥 Real-Time Notifications - Observer Pattern</h2>
+      <button class="action info" onclick="driver.acceptRide()">Driver Accept Ride</button>
+      <button class="action danger" onclick="driver.cancelRide()">Driver Cancel Ride</button>
+      <button class="action success" onclick="driver.completeRide()">Driver Complete Ride</button>
+      <div id="notifications"></div>
+      <button class="action back" onclick="showSection('search')">⬅ Back</button>
+    </div>
+  </section>
+
+  <!-- Strategy Section -->
+  <section id="strategy">
+    <div class="card">
+      <h2>💰 Fare Calculation - Strategy Pattern</h2>
+      <label>Ride Distance: <span id="distLabel2">10</span> km</label><br>
+      <input type="range" id="distance2" min="1" max="50" value="10" oninput="updateDistanceLabel2()"><br>
+      
+      <label>Select Fare Type:</label>
+      <select id="fareType">
+        <option value="normal">Normal</option>
+        <option value="surge">Surge</option>
+        <option value="discount">Discount</option>
+      </select><br>
+      
+      <button class="action success" onclick="calculateFare()">Calculate Fare</button>
+      <p id="fareOutput"></p>
+      <button class="action back" onclick="showSection('search')">⬅ Back</button>
+    </div>
+  </section>
+
+  <!-- Command Section -->
+  <section id="command">
+    <div class="card">
+      <h2>⚡ Ride Operations - Command Pattern</h2>
+      <button class="action success" onclick="executeCommand('book')">Book Ride</button>
+      <button class="action danger" onclick="executeCommand('cancel')">Cancel Ride</button>
+      <button class="action info" onclick="executeCommand('rate')">Rate Ride ⭐⭐⭐⭐</button>
+      
+      <h3>Execution Log:</h3>
+      <div id="rideActionOutput" class="log"></div>
+      <h3>Command History:</h3>
+      <div id="commandHistory" class="log"></div>
+      <button class="action back" onclick="showSection('search')">⬅ Back</button>
+    </div>
+  </section>
+
+  <script>
+    // Navigation
+    function showSection(id) {
+      document.querySelectorAll("section").forEach(s => s.style.display="none");
+      document.getElementById(id).style.display="block";
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("btn"+id.charAt(0).toUpperCase()+id.slice(1)).classList.add("active");
+    }
+
+    function updateDistanceLabel(){ document.getElementById("distLabel").innerText = document.getElementById("distance").value; }
+    function updateDistanceLabel2(){ document.getElementById("distLabel2").innerText = document.getElementById("distance2").value; }
+
+    // -------------------------
+    // OBSERVER PATTERN
+    // -------------------------
+    class Rider {
+      constructor(name) { this.name = name; }
+      update(message) {
+        document.getElementById("notifications").innerHTML += <p>👤 ${this.name} notified: ${message}</p>;
+      }
+    }
+    class Driver {
+      constructor() { this.riders = []; }
+      subscribe(rider) { this.riders.push(rider); }
+      notifyAll(message) { this.riders.forEach(r => r.update(message)); }
+      acceptRide() { this.notifyAll("Driver accepted the ride ✅"); }
+      cancelRide() { this.notifyAll("Driver cancelled the ride ❌"); }
+      completeRide() { this.notifyAll("Driver completed the ride 🚗✅"); }
+    }
+    let driver = new Driver();
+    driver.subscribe(new Rider("Alice"));
+    driver.subscribe(new Rider("Bob"));
+
+    // -------------------------
+    // STRATEGY PATTERN
+    // -------------------------
+    class FareStrategy { calculate(distance) { return 0; } }
+    class NormalFare extends FareStrategy { calculate(distance) { return distance * 10; } }
+    class SurgeFare extends FareStrategy { calculate(distance) { return distance * 15; } }
+    class DiscountFare extends FareStrategy { calculate(distance) { return distance * 7; } }
+    
+    function calculateFare() {
+      let type = document.getElementById("fareType").value;
+      let distance = parseInt(document.getElementById("distance2").value);
+      let strategy;
+      if (type === "normal") strategy = new NormalFare();
+      else if (type === "surge") strategy = new SurgeFare();
+      else strategy = new DiscountFare();
+
+      let fare = strategy.calculate(distance);
+      document.getElementById("fareOutput").innerText = 💰 Fare for ${distance} km: ₹${fare};
+    }
+
+    // -------------------------
+    // COMMAND PATTERN
+    // -------------------------
+    class Command { execute() {} }
+    class BookRideCommand extends Command {
+      constructor(receiver) { super(); this.receiver = receiver; }
+      execute() { this.receiver.bookRide(); }
+    }
+    class CancelRideCommand extends Command {
+      constructor(receiver) { super(); this.receiver = receiver; }
+      execute() { this.receiver.cancelRide(); }
+    }
+    class RateRideCommand extends Command {
+      constructor(receiver) { super(); this.receiver = receiver; }
+      execute() { this.receiver.rateRide(); }
+    }
+    class RideService {
+      bookRide() { logAction("📖 Ride Booked Successfully!"); }
+      cancelRide() { logAction("❌ Ride Cancelled!"); }
+      rateRide() { logAction("⭐ Ride Rated!"); }
+    }
+    let rideService = new RideService();
+    let history = [];
+
+    function executeCommand(action) {
+      let command;
+      if (action === "book") command = new BookRideCommand(rideService);
+      else if (action === "cancel") command = new CancelRideCommand(rideService);
+      else command = new RateRideCommand(rideService);
+      command.execute();
+      history.push(action);
+      document.getElementById("commandHistory").innerText = history.join(" → ");
+    }
+
+    function logAction(msg) {
+      document.getElementById("rideActionOutput").innerText = msg;
+    }
+  </script>
+</body>
+</html>
